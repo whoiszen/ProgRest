@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    body { @apply bg-brand-bg text-white font-game; }
+    ::-webkit-scrollbar { @apply w-1.5; }
+    ::-webkit-scrollbar-track { @apply bg-brand-bg; }
+    ::-webkit-scrollbar-thumb { @apply bg-brand-border rounded-full; }
+    ::-webkit-scrollbar-thumb:hover { @apply bg-brand-purple; }
+}
+
+@layer components {
+    .btn-primary {
+        @apply bg-brand-purple hover:bg-violet-700 text-white font-semibold rounded-lg px-5 py-2.5 shadow-glow transition-all uppercase tracking-widest text-sm;
+    }
+    .btn-secondary {
+        @apply border border-brand-border text-brand-silver hover:text-white hover:border-brand-purple/50 rounded-lg px-5 py-2.5 text-sm transition-all;
+    }
+    .input-dark {
+        @apply w-full bg-brand-bg border border-brand-border text-white rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-brand-purple focus:outline-none text-sm;
+    }
+    .card {
+        @apply bg-brand-surface border border-brand-border rounded-2xl;
+    }
+}

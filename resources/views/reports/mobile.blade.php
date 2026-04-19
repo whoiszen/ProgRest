@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProgRest — Weekly Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #0D0D1A; color: #fff; font-family: 'Rajdhani', sans-serif; padding: 16px; }
+        .logo { text-align: center; padding: 20px 0 12px; color: #A78BFA; font-size: 22px; font-weight: 700; letter-spacing: 6px; }
+        .week { text-align: center; color: #A1A1AA; font-size: 13px; margin-bottom: 20px; }
+        .user-card { background: #13132B; border: 1px solid #2A2A5A; border-radius: 16px; padding: 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 44px; height: 44px; border-radius: 50%; background: #4C1D95; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #A78BFA; flex-shrink: 0; }
+        .rank-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 700; display: inline-block; margin-top: 3px; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        .stat-card { background: #13132B; border: 1px solid #2A2A5A; border-radius: 12px; padding: 14px; text-align: center; }
+        .stat-value { font-size: 22px; font-weight: 700; }
+        .stat-label { font-size: 10px; color: #A1A1AA; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+        .section-title { font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: #A78BFA; margin-bottom: 10px; font-weight: 700; }
+        .session-row { background: #13132B; border: 1px solid #2A2A5A; border-radius: 10px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .session-name { font-size: 14px; font-weight: 600; }
+        .session-meta { font-size: 11px; color: #A1A1AA; margin-top: 2px; }
+        .xp-badge { color: #FBBF24; font-weight: 700; font-size: 15px; }
+        .photos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+        .photos-grid img { width: 100%; height: 120px; object-fit: cover; border-radius: 10px; border: 1px solid #2A2A5A; }
+        .footer { text-align: center; color: #A1A1AA; font-size: 11px; padding: 20px 0 10px; }
+        .gold { color: #FBBF24; }
+        .purple { color: #A78BFA; }
+        .orange { color: #FB923C; }
+    </style>
+</head>
+<body>
+    <div class="logo">⚡ PROGREST</div>
+    <div class="week">{{ $report->week_start->format('M d') }} — {{ $report->week_end->format('M d, Y') }}</div>
+
+    <div class="user-card">
+        <div class="avatar">{{ strtoupper(substr($report->user->name, 0, 2)) }}</div>
+        <div>
+            <div style="font-weight:700;font-size:16px;">{{ $report->user->name }}</div>
+            <div class="rank-badge" style="background:#4C1D95;color:#A78BFA;">RANK {{ $report->user->rank }}</div>
+        </div>
+        <div style="margin-left:auto;text-align:right;">
+            <div style="font-size:18px;font-weight:700;color:#FBBF24;">{{ number_format($report->user->xp) }}</div>
+            <div style="font-size:10px;color:#A1A1AA;text-transform:uppercase;">Total XP</div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value gold">{{ $report->total_sessions }}</div><div class="stat-label">Sessions</div></div>
+        <div class="stat-card"><div class="stat-value purple">+{{ number_format($report->total_xp_earned) }}</div><div class="stat-label">XP Earned</div></div>
+        <div class="stat-card"><div class="stat-value">{{ $report->total_sets }}</div><div class="stat-label">Total Sets</div></div>
+        <div class="stat-card"><div class="stat-value orange">{{ $report->total_calories }}</div><div class="stat-label">Calories</div></div>
+    </div>
+
+    @if($sessions->isNotEmpty())
+    <div class="section-title">Sessions This Week</div>
+    @foreach($sessions as $s)
+    <div class="session-row">
+        <div>
+            <div class="session-name">{{ $s->routine->name }}</div>
+            <div class="session-meta">{{ $s->created_at->format('M d') }} · {{ $s->durationFormatted() }} · {{ $s->total_sets_completed }} sets</div>
+        </div>
+        <div class="xp-badge">+{{ $s->xp_earned }}</div>
+    </div>
+    @endforeach
+    @endif
+
+    @php $photos = $sessions->whereNotNull('photo_path')->take(4); @endphp
+    @if($photos->isNotEmpty())
+    <div class="section-title" style="margin-top:16px;">Workout Photos</div>
+    <div class="photos-grid">
+        @foreach($photos as $s)
+        <img src="{{ Storage::url($s->photo_path) }}" alt="Workout">
+        @endforeach
+    </div>
+    @endif
+
+    <div class="footer">Generated by ProgRest · {{ now()->format('M d, Y') }}<br>This report link expires in 30 days.</div>
+</body>
+</html>
